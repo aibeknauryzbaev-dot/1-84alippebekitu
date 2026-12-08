@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Велосипед жарысы – Мәреге жет! | 1-сынып Әліппе (Вв дыбысы және әрпі)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app-shell">
+    <div id="game-viewport">
+
+      <!-- ==================== БАСТАПҚЫ БЕТ ==================== -->
+      <section id="start-screen" class="screen">
+        <img class="start-bg" src="assets/background.png" alt="Сиқырлы көлік қаласы">
+        <div class="start-vignette"></div>
+
+        <div class="start-top-controls">
+          <button id="start-sound-btn" class="icon-btn" title="Дыбысты қосу/өшіру" aria-label="Дыбыс">🔊</button>
+          <button id="start-fs-btn" class="icon-btn" title="Толық экран (F)" aria-label="Толық экран">⛶</button>
+        </div>
+
+        <div class="start-header">
+          <div class="lesson-pill">1-сынып • Әліппе • «Вв дыбысы және әрпі» • Сиқырлы қалаға саяхат</div>
+          <h1 class="game-title">ВЕЛОСИПЕД ЖАРЫСЫ</h1>
+          <p class="game-subtitle">Біліміңді көрсет, мәреге жет!</p>
+        </div>
+
+        <div class="start-center">
+          <div class="start-mascot-wrap">
+            <div class="mascot-glow"></div>
+            <img class="start-mascot" src="assets/velosha.png" alt="Велоша">
+          </div>
+          <div class="speech-bubble">
+            <div class="speech-speaker">Велоша</div>
+            <p class="speech-text">«Жас саяхатшылар, біз саяхатымыздың соңғы кезеңіне жеттік! Алдымызда қызықты тапсырмалар күтіп тұр. Білімімізді көрсетіп, мәреге бірге жетейік!»</p>
+          </div>
+        </div>
+
+        <div class="start-actions">
+          <button id="btn-start-race" class="btn-3d btn-primary">🏁 Жарысты бастау</button>
+          <button id="btn-open-rules" class="btn-3d btn-blue">📖 Ойын ережесі</button>
+          <button id="btn-open-teacher-start" class="btn-3d btn-cream">⚙ Мұғалім панелі</button>
+        </div>
+      </section>
+
+      <!-- ==================== ДАЙЫНДЫҚ АНИМАЦИЯСЫ (3-2-1-АЛҒА!) ==================== -->
+      <div id="countdown-overlay" class="hidden">
+        <div id="countdown-text">3...</div>
+      </div>
+
+      <!-- ==================== НЕГІЗГІ ОЙЫН ЭКРАНЫ ==================== -->
+      <section id="game-screen" class="screen screen-hidden">
+        <!-- Жоғарғы панель (HUD) -->
+        <header id="hud-bar">
+          <div class="hud-brand">
+            <img src="assets/velosha.png" alt="Велоша">
+            <span>Велосипед жарысы</span>
+          </div>
+
+          <div class="hud-stats">
+            <div class="hud-pill">Тапсырма: <span id="hud-task-count">1/10</span></div>
+            <div class="hud-pill stars-pill" id="hud-stars-target">
+              <img src="assets/star.png" alt="Жұлдыз">
+              <span>Жұлдыздар: <strong id="hud-stars-count">0</strong></span>
+            </div>
+            <div class="progress-wrap" title="Жарыс прогресі">
+              <div class="progress-track">
+                <div id="hud-progress-fill" class="progress-fill"></div>
+              </div>
+              <span id="hud-progress-pct" class="progress-pct">0%</span>
+            </div>
+            <div id="hud-timer-pill" class="hud-pill timer-pill hidden">⏱ <span id="hud-timer-val">05:00</span></div>
+          </div>
+
+          <div class="hud-controls">
+            <button id="hud-sound-btn" class="icon-btn" title="Дыбыс" aria-label="Дыбыс">🔊</button>
+            <button id="hud-fs-btn" class="icon-btn" title="Толық экран (F)" aria-label="Толық экран">⛶</button>
+            <button id="hud-teacher-btn" class="icon-btn" title="Мұғалім панелі (Shift+M)" aria-label="Мұғалім панелі">⚙</button>
+          </div>
+        </header>
+
+        <!-- Қозғалыс жолын баптау панелі -->
+        <div id="calibration-bar" class="hidden">
+          <span>📍 Бақылау нүктелерін картада сүйреп орналастырыңыз</span>
+          <button id="cal-save-btn" class="btn-3d btn-green" style="padding:0.4cqw 1cqw;font-size:clamp(12px,1.05cqw,18px);">Сақтау</button>
+          <button id="cal-reset-btn" class="btn-3d btn-orange" style="padding:0.4cqw 1cqw;font-size:clamp(12px,1.05cqw,18px);">Әдепкіге қайтару</button>
+          <button id="cal-exit-btn" class="btn-3d btn-cream" style="padding:0.4cqw 1cqw;font-size:clamp(12px,1.05cqw,18px);">Аяқтау</button>
+        </div>
+
+        <!-- Велосипед жарысының картасы -->
+        <div id="map-stage">
+          <img id="map-bg" src="assets/background.png" alt="Велосипед жарысының жолы">
+          <svg id="track-svg" viewBox="0 0 1920 1080" preserveAspectRatio="none">
+            <path id="track-guide-path" fill="none" stroke="rgba(255, 255, 255, 0.35)" stroke-width="10" stroke-dasharray="18 18" stroke-linecap="round"></path>
+          </svg>
+          <div id="trail-layer"></div>
+
+          <!-- Мәре қақпасы -->
+          <div id="finish-gate-el" style="left: 88.5%; top: 10.2%;">
+            <img src="assets/finish_gate.png" alt="Мәре қақпасы">
+          </div>
+
+          <!-- Алғыр мен Зерек -->
+          <div id="algyr-el" class="cheer-char algyr" style="left: 74.5%; top: 24.5%;">
+            <img src="assets/algyr.png" alt="Алғыр">
+            <div class="cheer-tag">Алғыр</div>
+          </div>
+          <div id="zerek-el" class="cheer-char zerek" style="left: 93.8%; top: 18.8%;">
+            <img src="assets/zerek.png" alt="Зерек">
+            <div class="cheer-tag">Зерек</div>
+          </div>
+
+          <!-- Бақылау нүктелері -->
+          <div id="checkpoints-layer"></div>
+
+          <!-- Велоша кейіпкері -->
+          <div id="velosha-rider">
+            <div id="velosha-rider-inner">
+              <div class="velosha-shadow"></div>
+              <img id="velosha-sprite" src="assets/velosha_right.png" alt="Велоша">
+            </div>
+          </div>
+        </div>
+
+        <!-- Төменгі жылдам басқару панелі -->
+        <div id="map-prompt-bar">
+          <span id="map-prompt-text">1-бақылау нүктесі ашық! Тапсырманы бастау үшін нүктені басыңыз.</span>
+          <button id="open-active-btn" class="btn-3d btn-primary">Тапсырманы ашу</button>
+        </div>
+      </section>
+
+      <!-- ==================== ФИНАЛДЫҚ ЖЕҢІС ЭКРАНЫ ==================== -->
+      <section id="victory-screen" class="screen screen-hidden">
+        <img class="victory-bg" src="assets/victory_background.png" alt="Мерекелік мәре алаңы">
+        <div class="victory-overlay"></div>
+        <canvas id="confetti-canvas"></canvas>
+
+        <div class="victory-card">
+          <div class="trophy-stage">
+            <div class="trophy-rays"></div>
+            <img class="trophy-img" src="assets/trophy.png" alt="Алтын кубок">
+            <img class="orbit-star" src="assets/star.png" alt="" style="top: -4%; left: -12%;">
+            <img class="orbit-star" src="assets/star.png" alt="" style="top: -4%; right: -12%; animation-delay: 0.4s;">
+            <img class="orbit-star" src="assets/star.png" alt="" style="bottom: 10%; left: -18%; animation-delay: 0.8s;">
+            <img class="orbit-star" src="assets/star.png" alt="" style="bottom: 10%; right: -18%; animation-delay: 1.2s;">
+          </div>
+
+          <h2 class="victory-title">МӘРЕГЕ ЖЕТТІК!</h2>
+          <p class="victory-sub">Жарайсыңдар, жас саяхатшылар!</p>
+          <p class="victory-sub2">В дыбысы мен әрпін меңгердік!</p>
+
+          <div class="victory-stats">
+            <div class="v-stat">
+              <div id="v-stat-tasks" class="v-stat-val">10/10</div>
+              <div class="v-stat-lbl">Орындалған тапсырмалар</div>
+            </div>
+            <div class="v-stat">
+              <div id="v-stat-stars" class="v-stat-val">10</div>
+              <div class="v-stat-lbl">Жиналған жұлдыздар</div>
+            </div>
+            <div class="v-stat">
+              <div id="v-stat-checkpoints" class="v-stat-val">10</div>
+              <div class="v-stat-lbl">Өткен бақылау нүктелері</div>
+            </div>
+          </div>
+
+          <div class="victory-actions">
+            <button id="btn-lesson-summary" class="btn-3d btn-green">🌟 Сабақты қорытындылау</button>
+            <button id="btn-play-again" class="btn-3d btn-primary">🔄 Қайта ойнау</button>
+            <button id="btn-back-home" class="btn-3d btn-blue">🏠 Басты бет</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ТАПСЫРМА ТЕРЕЗЕСІ ==================== -->
+      <div id="task-modal-backdrop" class="modal-backdrop hidden">
+        <div class="task-modal" role="dialog" aria-modal="true">
+          <div class="task-header">
+            <div id="task-badge" class="task-badge">1-ТАПСЫРМА</div>
+            <div class="task-header-right">
+              <button id="task-teacher-hint-btn" class="teacher-reveal-btn hidden">💡 Дұрыс жауапты көрсету</button>
+              <button id="task-close-btn" class="modal-close-btn" title="Жабу (Esc)">✕</button>
+            </div>
+          </div>
+
+          <div class="task-body-grid">
+            <div class="task-main-col">
+              <h3 id="task-question" class="task-question"></h3>
+              <div id="task-visual-area" class="task-visual-area"></div>
+              <div id="task-interactive-area" class="options-grid"></div>
+              <div id="task-extra-actions" class="speak-continue-wrap hidden"></div>
+            </div>
+
+            <div class="task-mascot-col">
+              <img id="task-velosha-img" src="assets/velosha.png" alt="Велоша">
+              <div id="task-feedback-pill" class="task-feedback-pill">Жауапты таңда!</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== ОЙЫН ЕРЕЖЕСІ МОДАЛЫ ==================== -->
+      <div id="rules-modal-backdrop" class="modal-backdrop hidden">
+        <div class="info-modal">
+          <div class="task-header">
+            <div class="task-badge">📖 ОЙЫН ЕРЕЖЕСІ</div>
+            <button id="rules-close-btn" class="modal-close-btn">✕</button>
+          </div>
+          <div class="info-modal-scroll">
+            <ul class="rules-list">
+              <li>1. Жолдағы алтын түспен жарқырап тұрған бақылау нүктесін басыңыз (немесе <strong>Space</strong> пернесін басыңыз).</li>
+              <li>2. Вв дыбысы мен әрпі бойынша берілген тапсырманы орындаңыз. Жауапты экраннан басу арқылы немесе <strong>1–4</strong> пернелерімен таңдауға болады.</li>
+              <li>3. Әр дұрыс жауап үшін алтын жұлдыз беріледі, ал Велоша велосипед жолымен келесі бақылау нүктесіне қарай қозғалады.</li>
+              <li>4. Қате жауап берілсе, уайымдамаңыз — қайта ойланып, дұрыс жауапты табуға мүмкіндік бар!</li>
+              <li>5. Барлық бақылау нүктесінен өткенде Велоша мәре қақпасынан өтіп, алтын кубокқа ие болады!</li>
+              <li>6. Пернетақта: <strong>1–4</strong> — жауап таңдау, <strong>Enter</strong> — тексеру/жалғастыру, <strong>Space</strong> — келесі тапсырма, <strong>Esc</strong> — жабу, <strong>F</strong> — толық экран.</li>
+            </ul>
+          </div>
+          <div style="text-align:center;">
+            <button id="rules-ok-btn" class="btn-3d btn-primary" style="padding:0.75cqw 2.2cqw;font-size:clamp(15px,1.5cqw,26px);">Түсінікті!</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== САБАҚТЫ ҚОРЫТЫНДЫЛАУ ЭКРАНЫ ==================== -->
+      <div id="summary-modal-backdrop" class="modal-backdrop hidden">
+        <div class="summary-box">
+          <div class="summary-chars">
+            <img src="assets/algyr.png" alt="Алғыр">
+            <img src="assets/velosha_happy.png" alt="Велоша">
+            <img src="assets/zerek.png" alt="Зерек">
+          </div>
+          <h2>Бүгінгі саяхатымыз сәтті аяқталды!</h2>
+          <p class="victory-sub">Вв дыбысы мен әрпін тамаша меңгердіңдер! Жарайсыңдар!</p>
+          <div class="victory-actions">
+            <button id="summary-replay-btn" class="btn-3d btn-primary">🔄 Қайта ойнау</button>
+            <button id="summary-home-btn" class="btn-3d btn-blue">🏠 Басты бет</button>
+            <button id="summary-close-btn" class="btn-3d btn-cream">Жабу</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== МҰҒАЛІМ ПАНЕЛІ ==================== -->
+      <div id="teacher-modal-backdrop" class="modal-backdrop hidden">
+        <div class="info-modal teacher-modal">
+          <div class="task-header">
+            <div class="task-badge">⚙ МҰҒАЛІМ ПАНЕЛІ</div>
+            <button id="teacher-close-btn" class="modal-close-btn">✕</button>
+          </div>
+
+          <div class="teacher-tabs">
+            <button class="tab-btn active" data-tab="t-modes">🎮 Режим және баптаулар</button>
+            <button class="tab-btn" data-tab="t-questions">📝 Тапсырмалар қоры (20)</button>
+            <button class="tab-btn" data-tab="t-add">➕ Жаңа тапсырма қосу</button>
+            <button class="tab-btn" data-tab="t-results">📊 Нәтижелер және жол</button>
+          </div>
+
+          <div class="info-modal-scroll" style="flex:1;">
+            <!-- Tab 1: Modes & Settings -->
+            <div id="t-modes" class="teacher-tab-pane">
+              <div class="teacher-section">
+                <h4>Ойын режимі</h4>
+                <div class="mode-pills" id="mode-pills">
+                  <button class="mode-pill" data-mode="express">Экспресс (5 тапсырма)</button>
+                  <button class="mode-pill" data-mode="standard">Стандартты (6 тапсырма)</button>
+                  <button class="mode-pill" data-mode="full">Толық (10 тапсырма)</button>
+                  <button class="mode-pill" data-mode="random">Кездейсоқ (20 қорынан)</button>
+                </div>
+              </div>
+
+              <div class="teacher-section">
+                <h4>Таймер, дыбыс және жылдамдық</h4>
+                <div class="setting-row">
+                  <span>Сабақ таймері:</span>
+                  <div class="mode-pills" id="timer-pills">
+                    <button class="mode-pill" data-timer="0">Таймерсіз</button>
+                    <button class="mode-pill" data-timer="180">3 минут</button>
+                    <button class="mode-pill" data-timer="300">5 минут</button>
+                  </div>
+                </div>
+                <div class="setting-row">
+                  <span>Анимация жылдамдығы:</span>
+                  <div class="mode-pills" id="speed-pills">
+                    <button class="mode-pill" data-speed="0.7">Баяу</button>
+                    <button class="mode-pill" data-speed="1">Қалыпты</button>
+                    <button class="mode-pill" data-speed="1.5">Жылдам</button>
+                  </div>
+                </div>
+                <div class="setting-row">
+                  <label for="volume-slider">Дыбыс деңгейі (<span id="volume-val">75%</span>):</label>
+                  <input id="volume-slider" type="range" min="0" max="100" value="75" style="width:18cqw;">
+                </div>
+                <div class="setting-row">
+                  <label><input type="checkbox" id="chk-show-answer-btn"> Тапсырма терезесінде «Дұрыс жауапты көрсету» батырмасын қосу</label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 2: Question Bank -->
+            <div id="t-questions" class="teacher-tab-pane hidden">
+              <div class="teacher-section">
+                <h4>Тапсырмаларды таңдау, ретін өзгерту және өңдеу</h4>
+                <div id="teacher-q-list" class="q-list"></div>
+              </div>
+              <div id="q-editor-box" class="teacher-section hidden">
+                <h4 id="q-editor-title">Тапсырманы өңдеу</h4>
+                <div class="form-grid">
+                  <div class="form-field" style="grid-column:1 / -1;">
+                    <label>Сұрақ мәтіні:</label>
+                    <input id="edit-q-text" type="text">
+                  </div>
+                  <div class="form-field">
+                    <label>1-нұсқа:</label>
+                    <input id="edit-opt-0" type="text">
+                  </div>
+                  <div class="form-field">
+                    <label>2-нұсқа:</label>
+                    <input id="edit-opt-1" type="text">
+                  </div>
+                  <div class="form-field">
+                    <label>3-нұсқа:</label>
+                    <input id="edit-opt-2" type="text">
+                  </div>
+                  <div class="form-field">
+                    <label>Дұрыс жауап нөмірі (1–3):</label>
+                    <select id="edit-correct-idx">
+                      <option value="0">1-нұсқа</option>
+                      <option value="1">2-нұсқа</option>
+                      <option value="2">3-нұсқа</option>
+                    </select>
+                  </div>
+                </div>
+                <div style="display:flex;gap:0.7cqw;">
+                  <button id="save-q-edit-btn" class="btn-3d btn-green" style="padding:0.45cqw 1.2cqw;font-size:clamp(13px,1.1cqw,19px);">Өзгерісті сақтау</button>
+                  <button id="cancel-q-edit-btn" class="btn-3d btn-cream" style="padding:0.45cqw 1.2cqw;font-size:clamp(13px,1.1cqw,19px);">Болдырмау</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 3: Add New Question -->
+            <div id="t-add" class="teacher-tab-pane hidden">
+              <div class="teacher-section">
+                <h4>Қосымша тапсырма енгізу</h4>
+                <div class="form-grid">
+                  <div class="form-field" style="grid-column:1 / -1;">
+                    <label>Сұрақ мәтіні:</label>
+                    <input id="new-q-text" type="text" placeholder="Мысалы: Қай сөзде В әрпі бірінші тұр?">
+                  </div>
+                  <div class="form-field">
+                    <label>1-нұсқа:</label>
+                    <input id="new-opt-0" type="text" placeholder="Вагон">
+                  </div>
+                  <div class="form-field">
+                    <label>2-нұсқа:</label>
+                    <input id="new-opt-1" type="text" placeholder="Алма">
+                  </div>
+                  <div class="form-field">
+                    <label>3-нұсқа:</label>
+                    <input id="new-opt-2" type="text" placeholder="Кітап">
+                  </div>
+                  <div class="form-field">
+                    <label>Дұрыс жауап:</label>
+                    <select id="new-correct-idx">
+                      <option value="0">1-нұсқа</option>
+                      <option value="1">2-нұсқа</option>
+                      <option value="2">3-нұсқа</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <button id="add-new-q-btn" class="btn-3d btn-green" style="padding:0.55cqw 1.4cqw;font-size:clamp(13px,1.15cqw,20px);">➕ Қорға қосу</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 4: Results & Track Calibration -->
+            <div id="t-results" class="teacher-tab-pane hidden">
+              <div class="teacher-section">
+                <h4>Ойынды басқару және нәтижелер</h4>
+                <div style="display:flex;gap:0.8cqw;flex-wrap:wrap;">
+                  <button id="t-restart-btn" class="btn-3d btn-primary" style="padding:0.55cqw 1.3cqw;font-size:clamp(13px,1.15cqw,20px);">🔄 Ойынды қайта бастау</button>
+                  <button id="t-export-csv-btn" class="btn-3d btn-blue" style="padding:0.55cqw 1.3cqw;font-size:clamp(13px,1.15cqw,20px);">📥 CSV сақтау</button>
+                  <button id="t-clear-results-btn" class="btn-3d btn-orange" style="padding:0.55cqw 1.3cqw;font-size:clamp(13px,1.15cqw,20px);">🗑 Нәтижелерді тазарту</button>
+                </div>
+                <div id="t-results-summary" style="font-size:clamp(13px,1.15cqw,20px);font-weight:700;color:var(--dark-navy);margin-top:0.4cqw;"></div>
+              </div>
+
+              <div class="teacher-section">
+                <h4>Қозғалыс жолын баптау</h4>
+                <p style="font-size:clamp(12px,1.05cqw,18px);font-weight:600;">Картадағы бақылау нүктелерінің орнын қолмен сүйреп өзгертуге және сақтауға болады.</p>
+                <div>
+                  <button id="t-calibrate-btn" class="btn-3d btn-cream" style="padding:0.55cqw 1.3cqw;font-size:clamp(13px,1.15cqw,20px);">📍 Қозғалыс жолын баптау</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Хабарлама (Toast) -->
+      <div id="toast-banner" class="hidden"></div>
+
+    </div>
+  </div>
+
+  <script src="questions.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
